@@ -1,0 +1,32 @@
+{
+  "city": "上海",
+  "target": "示例公共地标",
+  "point": [
+    31.23,
+    121.47
+  ],
+  "mode": "bike",
+  "buffer": [
+    2,
+    5
+  ],
+  "max_minutes": 20,
+  "browser_queries": ["上海 人民广场 个人转租", "上海 新闸路 独卫"],
+  "ceiling": 4500,
+  "preferred": 4000,
+  "no_first": true,
+  "bath": true,
+  "large_bed": true,
+  "places": [
+    "人民广场",
+    "新闸路"
+  ],
+  "require_place": true,
+  "lists": [
+    "https://www.wellcee.com/cn/rent-apartment/shanghai/list",
+    "https://www.ehomie.com/cn/shanghai/region-10156/apartment"
+  ],
+  "summary": "示例任务。使用前请替换地标、列表、入住期和预算。",
+  "ask": "请问最早入住时间和实际租期？",
+  "followup": "能和产权人直接签约吗？如接剩余租期，请确认到期日和续租价格。"
+}

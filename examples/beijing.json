@@ -1,0 +1,98 @@
+{
+  "case": "beijing-3d",
+  "kind": "trip",
+  "title": "北京三日漫游",
+  "date": "2026-12-21",
+  "guide": "第一天沿中轴线向北，第二天逛南城，第三天留给颐和园。先确定故宫票，再排其余两天。遇到周一可把颐和园的湖边散步调过来。",
+  "summary": "按第一次到北京、有三个完整白天、住在市区且愿意步行来安排。预留的游览和转场时间仅供参考，按当天住宿地、天气、交通和官方公告调整。各站名称下方附官方资料。",
+  "items": [
+    {
+      "id": "1",
+      "name": "故宫博物院",
+      "day": 1,
+      "hour": "09:00",
+      "duration": 210,
+      "summary": "从午门入，沿中轴看三大殿，再选一处东西六宫，最后从神武门出。",
+      "info": "上午只排一处。进场安检另留时间。没有票就从北海公园南门进，沿东岸散步，再从东侧去景山。",
+      "url": "https://www.dpm.org.cn/subject_booking/index.html",
+      "source": "故宫官方订票",
+      "monday": "通常周一闭馆，法定节假日除外。",
+      "advance": 7,
+      "status": "想去"
+    },
+    {
+      "id": "2",
+      "name": "景山公园",
+      "day": 1,
+      "hour": "14:00",
+      "duration": 75,
+      "summary": "午饭后从南门进，登万春亭回看刚走过的宫殿。",
+      "info": "不必把五个亭子走全，留出下山和休息时间。能见度差时可以缩短。",
+      "url": "https://www.beijing.gov.cn/renwen/rwzyd/qxdw/gdshyqyxc/jshgy/202309/t20230920_3263094.html",
+      "source": "景山公园介绍",
+      "status": "想去"
+    },
+    {
+      "id": "3",
+      "name": "什刹海",
+      "day": 1,
+      "hour": "16:00",
+      "duration": 100,
+      "summary": "可坐车到地安门外，沿前海走到银锭桥，再进烟袋斜街。",
+      "info": "在湖边选一家店歇脚。第一天走累了就到此为止，不再跨城赶夜景。",
+      "url": "https://tyj.beijing.gov.cn/bjsports/ztzl/tywhxxlyyzlxtj/tblx/10902487/index.html",
+      "source": "环湖步行路线",
+      "status": "想去"
+    },
+    {
+      "id": "4",
+      "name": "天坛公园",
+      "day": 2,
+      "hour": "09:00",
+      "duration": 150,
+      "summary": "从南侧圜丘往北走，经皇穹宇、丹陛桥到祈年殿。",
+      "info": "想进核心景点先核对联票范围。之后乘车去前门，给换乘和午饭留足时间。",
+      "url": "https://english.beijing.gov.cn/12345hotline/faqs/all/202611/t20261125_4957922.html",
+      "source": "北京市票种说明",
+      "monday": "周一注意园内景点闭馆安排，先查当日公告。",
+      "status": "想去"
+    },
+    {
+      "id": "5",
+      "name": "前门与大栅栏",
+      "day": 2,
+      "hour": "13:00",
+      "duration": 155,
+      "summary": "先吃午饭，再从正阳门往前门大街走，穿过鲜鱼口，到大栅栏看老字号。",
+      "info": "想慢一点就只选一段街巷。下午不赶第二个大景点，给临时想吃的店留时间。",
+      "url": "https://www.beijing.gov.cn/ywdt/gqrd/202308/t20230815_3222622.html",
+      "source": "东城漫步路线",
+      "status": "想去"
+    },
+    {
+      "id": "6",
+      "name": "颐和园",
+      "day": 3,
+      "hour": "09:30",
+      "duration": 210,
+      "summary": "从东宫门进，经仁寿殿一带走向长廊。体力好再上万寿山，想省力就沿昆明湖走。",
+      "info": "单独留半天，下午留作回程。不知道车次前不再加景点。遇大风以现场提示为准。",
+      "url": "https://gygl.beijing.gov.cn/mlgy/mlgy_lsmy/201911/t20191129_732237.html",
+      "source": "公园官方介绍",
+      "monday": "如想看园中园，需另查周一开放安排。",
+      "status": "想去"
+    },
+    {
+      "id": "7",
+      "name": "备选 · 北海公园",
+      "day": 1,
+      "hour": "09:30",
+      "duration": 150,
+      "summary": "没抢到故宫票时换成北海和景山，下午仍能接什刹海。",
+      "info": "把故宫移到搁置，再恢复本站，即可替换上午行程。",
+      "url": "https://www.beijing.gov.cn/tsbj/sxym/202404/t20240430_3649828.html",
+      "source": "北海与景山路线",
+      "status": "不去"
+    }
+  ]
+}

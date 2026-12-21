@@ -1,0 +1,27 @@
+private/
+.env*
+__pycache__/
+.venv/
+.DS_Store
+node_modules/
+
+# Local cases, exported records, site snapshots and photos
+*.db
+*.db-*
+*.sqlite*
+*.log
+*.photos.json
+*.changes.json
+*.paths.json
+*.cards.json
+*.channels.md
+*.appendix.md
+*.short.md
+FindNear-*.json
+*.html
+!/board/index.html
+/output/
+/photos/
+/backups/
+*.pem
+*.key

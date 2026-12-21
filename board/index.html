@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>FindNear</title><style>/*STYLE*/</style>
+</head>
+<body>
+<header><div class="bar wrap">
+<b class="logo"><svg width="29" height="30" viewBox="0 0 28 30" aria-hidden="true"><path fill="currentColor" d="M1 13a13 13 0 1 1 26 0c0 6.5-7.5 13.1-13 17C8.3 26.1 1 19.2 1 13Z"/><path d="M8 18V8h12m-12 5h8" stroke="white" stroke-width="3" fill="none"/></svg>FindNear</b>
+<span id="persist"></span>
+<button data-act="backup">备份与恢复</button><button data-act="new" class="solid" id="add">＋ 补房源</button>
+</div></header>
+<main>
+<div class="wrap intro"><div id="hero"></div><div id="result"></div></div>
+<nav aria-label="清单视图"><div class="wrap" id="tabs"></div></nav>
+<div class="wrap">
+<div id="tools"></div>
+<div id="content"></div>
+<footer id="foot"></footer>
+</div>
+</main>
+<dialog id="panel"></dialog><dialog id="zoom"></dialog>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>/*APP*/</script>
+</body>
+</html>
