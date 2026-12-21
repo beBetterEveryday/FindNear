@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 import board
+import demo
 import findnear
 import ledger
 
@@ -59,3 +60,30 @@ class BoardTests(TestCase):
         with self.assertRaises(ValueError):
             board.photo(self.base.parent,"sample.db")
         self.assertFalse(self.data()["items"][0]["photos"])
+
+    def test_confirmed_fees_and_commute_reach_comparison(self):
+        self.cfg.update(target="公园",mode="bike",value_rent=4000)
+        ledger.review(self.db,1,dict(target="公园",mode="bike",minutes=9,route="实测",fee=960),STAMP)
+        post=next(ledger.records(self.db))
+        post["commute"]=dict(low=11,high=15,label="骑行",detail="估算")
+        def item():
+            return board.rental_data(self.base,[post],self.cfg,STAMP)["items"][0]
+        self.assertEqual((item()["minutes"],item()["fee"]),(9,960))
+        self.cfg["target"]="车站"
+        post["review"]["fee"]=0
+        self.assertEqual((item()["minutes"],item()["fee"]),(15,0))
+        post["review"]["fee"]="待核实"
+        self.assertIsNone(item()["fee"])
+        with self.assertRaises(ValueError):
+            ledger.review(self.db,1,dict(fee=-1),STAMP)
+
+    def test_portable_examples_are_isolated(self):
+        pages=demo.build(self.base)
+        data=[json.loads(re.search(r'id="data">(.*?)</script>',p.read_text(),re.S)[1]) for p in pages]
+        blank,rent,trip=data
+        self.assertEqual(len({d["case"] for d in data}),3)
+        self.assertEqual(blank["items"],[])
+        self.assertEqual(trip["kind"],"trip")
+        self.assertEqual(sum(i["compare"] for i in rent["items"]),2)
+        self.assertTrue(any(i["status"]=="已出" for i in rent["items"]))
+        self.assertTrue(all(not i["links"] and not i["photos"] for i in rent["items"]))

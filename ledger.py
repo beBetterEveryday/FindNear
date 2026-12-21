@@ -289,6 +289,9 @@ def review(db, n, patch, stamp=None):
             raise ValueError("通勤分钟数必须附带路线依据")
         if data.get("extra") is not None and (type(data["extra"]) is not int or data["extra"] < 0):
             raise ValueError("固定月费应为非负整数")
+        fee = patch.get("fee")
+        if fee is not None and not isinstance(fee, str) and (type(fee) not in (int, float) or fee < 0):
+            raise ValueError("中介费应为非负金额或说明")
         if data.get("duplicate") is not None:
             ref = db.execute("SELECT review FROM listings WHERE id=?", (data["duplicate"],)).fetchone()
             if n == data["duplicate"] or not ref or json.loads(ref[0]).get("duplicate") or any(

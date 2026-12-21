@@ -64,7 +64,7 @@ try{
     if(data.selected)active.add('deal');
     // A newly blocked listing or a merged duplicate must not hide other saved visits.
     for(const id of Object.keys(parsed.edits))if(!active.has(id))delete parsed.edits[id];
-    if(!active.has(parsed.chosen))parsed.chosen=defaults().chosen;
+    if(parsed.chosen&&!active.has(parsed.chosen))parsed.chosen=defaults().chosen;
     state=validate(parsed);
   }
 }
@@ -97,7 +97,7 @@ function all(){
       x.at=original.at;x.status=original.status;
     }
     if(original.status==='已出'||original.status==='他人已订')x.status=original.status;
-    if(state.chosen===id){x.status='已选定';x.compare=true}
+    else if(state.chosen===id){x.status='已选定';x.compare=true}
     else if(x.status==='已选定')x.status='已看';
     if(folded(x.status))x.compare=false;
     return x;
@@ -119,8 +119,9 @@ function links(x){return x.links|| (x.url?[{url:x.url,label:x.source||'原帖'}]
 function openPost(x){const link=links(x)[0];return link?external(link.url,'看原帖','btn outline'):''}
 function setTab(n){tab=Number(n);filter=query='';sort='default';draw();window.scrollTo(0,0)}
 function headline(items){
-  const selected=items.find(x=>x.id===state.chosen);
-  const note=trip?'初访北京 · 3 个完整白天 · 节奏适中':(selected?'已选定 · 以下保留本次找房记录':'按匹配度排序 · 先核实房间，再约看');
+  const selected=items.find(x=>x.status==='已选定');
+  const note=trip?'三日行程 · 可调整顺序和时间':selected?'已选定 · 以下保留本次找房记录':
+    data.hint||'按匹配度排序 · 先核实房间，再约看';
   $('#hero').innerHTML='<h1>'+esc(data.title)+'</h1><p>'+note+' · '+esc(data.date)+'</p>';
   $('#result').innerHTML=trip?'<label class="inline">第一天 <input type="date" id="start" min="2000-01-01" max="2099-12-31" value="'+esc(state.start)+'"></label>':
     selected?'<button class="chosen" data-act="detail" data-id="'+esc(selected.id)+'"><span><b>✓ '+esc(selected.name)+'</b><span>'+esc(join([cost(selected)+' / 月',selected.fee!=null?'中介费 '+yuan(selected.fee):'中介费待核']))+'</span></span>›</button>':'';
@@ -160,9 +161,9 @@ function visible(items){
   }
   return rows.sort((a,b)=>score(a)-score(b));
 }
-const placeholder='<span class="noimg"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="3" y="6" width="30" height="24" rx="4"/><path d="M4 25l8-8 6 6 5-5 9 8"/><circle cx="24" cy="13" r="3"/></svg>未收录图片</span>';
 function cover(x,n){
-  const img=x.photos?.length?'<img loading="lazy" src="'+x.photos[0]+'" alt="'+esc(x.name)+'房源图"><span class="qty">'+x.photos.length+' 张</span>':placeholder;
+  if(!x.photos?.length)return '<span class="rank">'+String(n+1).padStart(2,'0')+'</span>';
+  const img='<img loading="lazy" src="'+x.photos[0]+'" alt="'+esc(x.name)+'房源图"><span class="qty">'+x.photos.length+' 张</span>';
   return '<button class="cover" aria-label="查看'+esc(x.name)+'图文" data-act="detail" data-id="'+x.id+'">'+img+'<span class="num">'+String(n+1).padStart(2,'0')+'</span></button>';
 }
 function tag(text,cls=''){return '<span class="pill '+cls+'">'+esc(text)+'</span>'}
@@ -189,9 +190,9 @@ function card(x,n){
   labels.push(...(x.tags||[]).slice(0,3).map(t=>tag(t,/待核|冲突|同图|紧|旧木|无厨房/.test(t)?'warn':'info')));
   const next=status==='待回访'?'计划日期已过，可补记实看结果或取消安排。':planned(x)?x.meeting||'等待看房，碰头地点可在改约中补充。':'';
   const clue=x.note||x.problem?.[0]||next||x.feedback||x.summary||x.warnings?.[0]||x.role;
-  return '<article class="card" data-key="'+x.id+'">'+cover(x,n)+'<div class="body"><div class="between">'+btn('detail',x.id,x.name,'title')+
+  return '<article class="card'+(x.photos?.length?'':' compact')+'" data-key="'+x.id+'">'+cover(x,n)+'<div class="body"><div class="between">'+btn('detail',x.id,x.name,'title')+
    '<div class="price">'+yuan(money(x))+(money(x)!=null?'<small>'+(x.extra?'含固定费':'')+' / 月</small>':'')+'</div></div>'+
-   '<div class="line"><b>'+esc(travel(x))+'</b><span>'+esc(join([src(x),x.id.startsWith('m')?'':'#'+x.id]))+'</span></div><div class="desc">'+esc(facts(x))+'</div><div class="pills">'+labels.join('')+'</div>'+
+   '<div class="line"><b>'+esc(travel(x))+'</b><span>'+esc(join([src(x),x.id.startsWith('m')?'':'编号 '+x.id]))+'</span></div><div class="desc">'+esc(facts(x))+'</div><div class="pills">'+labels.join('')+'</div>'+
    (clue?'<p class="desc">'+esc(clue)+'</p>':'')+'</div><div class="actions">'+actions(x)+'</div></article>';
 }
 function empty(title,subtitle,action=''){return '<div class="empty"><h3>'+title+'</h3><p>'+subtitle+'</p>'+action+'</div>'}
@@ -202,8 +203,11 @@ function drawContent(items=all()){
   else if(tab===2)html=compare(items);
   else{
     const rows=visible(items);
-    $('#count').textContent=rows.length+' 套 · '+rows.filter(x=>x.photos?.length).length+' 套有图';
-    html=rows.map(card).join('')||empty('这里还没有房源','可调整筛选，或补录一套线下看到的房子。',btn('tab',tab,'清空筛选','outline'));
+    const pictured=rows.filter(x=>x.photos?.length).length;
+    $('#count').textContent=rows.length+' 套'+(pictured?' · '+pictured+' 套有图':'');
+    html=rows.map(card).join('')||(filter||query?empty('没有匹配的房源','试试其他关键词或状态。',btn('tab',tab,'清空筛选','outline')):
+      tab===3?empty('暂无归档','已出和不考虑的房源会保留在这里。',''):
+      empty('从第一套房开始','记下租金、通勤和原帖链接，再安排看房。',btn('new','','＋ 补房源','solid')));
   }
   $('#content').innerHTML=(problem?'<p class="warn">'+esc(problem)+'</p>':'')+html;
 }
@@ -269,7 +273,7 @@ function detail(x){
     (v.source?'<h3>看图判断</h3>'+dl([['卧室',v.room],['卫浴',v.bath],['厨房',v.kitchen],['取舍',v.decision],['依据',v.source]]):'')+
     (x.published?'<details><summary>发布、回复与通勤依据</summary>'+dl([['原题',x.title],['发布时间',x.published],['作者回复',x.reply],['上次读取',x.checked],['通勤依据',x.route]])+'</details>':'')+
     (x.question&&!folded(x.status)&&x.id!==state.chosen?'<details open><summary>询问稿 · 可自行修改后发送</summary><textarea rows="5" aria-label="询问稿" id="draft">'+esc(x.question)+'</textarea><small>只供手动复制，草稿修改不保存。</small></details>':'');
-  const decisions=folded(x.status)?nextAction(x):x.id===state.chosen?btn('view',x.id,'补实看','solid'):
+  const decisions=folded(x.status)?nextAction(x):x.id===state.chosen?btn('view',x.id,'补实看','solid')+btn('unchoose',x.id,'取消选定'):
     nextAction(x)+toggle(x)+btn('choose',x.id,'选定这套');
   openPanel(x.name,paging+body,decisions+btn('edit',x.id,'编辑记录','outline'));
 }
@@ -319,6 +323,17 @@ function rentalForm(x,view=false){
   form(add?'补录房源':(view?'实看 · ':'编辑 · ')+x.name,fields,view?'保存并加入对比':'保存',o=>{
     if(manual&&(!o.name||banned(o.name+' '+o.source)))throw Error('请填写有效房源名，已屏蔽的机构不能录入。');
     if(o.url&&!validLink(o.url))throw Error('仅支持未屏蔽的 HTTPS 公开原帖。');
+    if(o.url){
+      const u=new URL(o.url);
+      if(/^(www\.)?xiaohongshu\.com$/.test(u.hostname)&&/^\/(explore|search_result|discovery\/item)\/[a-f0-9]{24}\/?$/i.test(u.pathname)){
+        u.search=u.hash='';
+      }else if(/^(www\.|h5\.m\.)?goofish\.com$/.test(u.hostname)&&u.pathname==='/item'&&/^\d+$/.test(u.searchParams.get('id'))){
+        u.search='?id='+u.searchParams.get('id');u.hash='';
+      }else if([...u.searchParams.keys()].some(k=>/token|signature|authorization|session|secret/i.test(k))){
+        throw Error('链接可能含登录或签名信息，请换用公开原帖链接。');
+      }
+      o.url=u.href;
+    }
     if(o.url&&all().some(y=>y.id!==x.id&&links(y).some(l=>l.url===o.url)))throw Error('该原帖已在清单中。');
     if(view){o.compare=true;if(x.id!==state.chosen)o.status='已看'}
     if(add)commit(()=>{state.added.unshift({...x,...o});tab=0;filter=query='';sort='default'},'已补录到清单');
@@ -413,6 +428,7 @@ function act(action,id){
     case 'restore':return saveEdit(x,{status:trip?'想去':'待核',at:''},'已恢复');
     case 'cancel':return saveEdit(x,{status:'已联系',at:'',meeting:''},'已取消本地安排，未通知对方');
     case 'pass':case 'gone':return saveEdit(x,{status:trip?'不去':action==='gone'?'已出':'不考虑',compare:false},trip?'已搁置':'已归档，原记录保留');
+    case 'unchoose':return commit(()=>{state.chosen=''},'已取消选定，实看记录保留');
     case 'choose':
       if(confirm('将「'+x.name+'」记为这次最终选择？原记录会保留。'))commit(()=>{state.chosen=id;patch(id,{compare:true})},'已选定这套');
   }

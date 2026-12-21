@@ -126,8 +126,11 @@ def analyze(p, cfg, stamp):
             status = "需复核"
     role = rev.get("role") or ("自述转租" if p.get("profile_transfer") or re.search("转租|个人直转|急转", s) else "自述直租" if "房东直租" in s else "待问身份")
     transfer = bool("转租" in role or p.get("profile_transfer") or re.search("转租|个人直转|急转|剩余租期",s))
+    amount = rev.get("fee") if type(rev.get("fee")) in (int, float) else None
     fee = rev.get("fee") or ("原帖称免中介费" if re.search(
         r"(?:免|没有|不收取|无|不收|没有收取|不需要|不需要支付|不会收取)中介费|中介费[：:\s]*0元", s) else "中介费待核")
+    if amount is not None:
+        fee = f"一次性中介费 {amount} 元" if amount else "已确认免中介费"
     if cfg.get("personal_only") and role in ("经纪", "机构"):
         drop.append("非个人")
     distance = km(cfg["point"], p["point"]) if cfg.get("point") and p.get("point") else None
@@ -212,6 +215,7 @@ def analyze(p, cfg, stamp):
             lane = "备选"
         key = (poor_fit, -comfort.grade(p,cfg,minutes,warn,fee)) + key
     return dict(post=p, lane=lane, travel=travel, route=route, sort=key, role=role, fee=fee, status=status, warn=warn,
+                fee_amount=amount, minutes_high=path["high"] if path and minutes else minutes,
                 reason=drop, question=question, transfer=transfer, lease=lease, end=end,
                 published=published, last_reply=last_reply)
 

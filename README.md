@@ -1,10 +1,37 @@
 # FindNear · 找房与行程清单
 
-助手查找和核实信息，用户在一页里挑选、安排、记录和比较。页面是独立的本地 HTML，无账号、后台任务或自动发送。生成程序不读取浏览器资料。
+把散落在不同平台和聊天里的房源放到一张清单里。先按通勤和费用挑房，约好时间后看日程，实看回来再并排比较。可以直接在浏览器里手动使用，也可以让 AI 助手配合命令行整理公开信息。
+
+> **维护状态**　项目已停止主动维护。下载版可离线使用，第三方网站的页面结构、登录要求和接口可能随时变化。请自行核实房源和出行安排。
+
+## 下载即用
+
+选一个 HTML 文件下载，用支持 JavaScript 的浏览器打开。无需安装、登录或配置 API 密钥。手机文件预览器可能无法运行脚本。
+
+| 下载 | 可以试什么 |
+| --- | --- |
+| [空白找房清单](https://github.com/beBetterEveryday/FindNear/releases/download/v1.0.0/findnear-blank.html) | 点「补房源」录入自己的候选，附原帖链接，记录约看和实看。 |
+| [找房演示](https://github.com/beBetterEveryday/FindNear/releases/download/v1.0.0/findnear-rent.html) | 全部为虚构房源。点「对比」，看看一次性中介费如何影响住 6 个月和 12 个月的月均费用。 |
+| [北京三日行程](https://github.com/beBetterEveryday/FindNear/releases/download/v1.0.0/findnear-trip.html) | 选出发日期，调换行程，查看时间冲突。开放与预约规则以出行时的官方公告为准。 |
+
+**记录保存在当前浏览器，修改不会写回 HTML 文件。** 移动文件、清理浏览器数据或换设备前，请用「备份与恢复」导出 JSON，在同一份清单里恢复。备份只含改动，不包含原始清单和图片，请一并保留原文件。只使用可信的本地文件，避免分享私人清单和备份。
+
+![模拟找房清单。按通勤、价格和状态筛选，进入安排、对比或归档。](examples/preview.png)
+
+## 从源码运行
+
+在项目根目录用 Python 3.9 或更高版本执行以下命令即可离线生成三个页面，输出目录为 `private/examples/`。生成器只使用内置样本，不会打开已有找房台账。
+
+```sh
+python3 demo.py
+python3 -m unittest -q
+```
+
+需要跟踪真实房源时，按下文创建独立任务。程序不读取浏览器账号，不在后台刷新，也不自动发送消息、预约或付款。点击原帖、手动访问外部网站或使用联网命令时才会访问相应服务。
 
 ## 使用互动清单
 
-运行 `python3 findnear.py report` 后打开 `private/output/<任务名>.html`。推荐顺序考虑跟进阶段和匹配度，同房的多个链接合并。也可按已知月费、通勤或有图优先排序。
+用命令行管理任务时，运行 `python3 findnear.py --case demo report` 后打开 `private/output/demo.html`。推荐顺序考虑跟进阶段和匹配度，同房的多个链接合并。也可按已知月费、通勤或有图优先排序。
 
 1. 点图片或房名看大图、待核条件和询问稿，点下一套继续。看原帖会打开原平台。已联系只记进度。
 2. 约看填写上海时间和碰头位置。安排按时间排序，同一时刻有冲突提示。过期的安排转为待回访，可补实看或取消。已出、不考虑的房源进入归档，误操作可撤销。
@@ -20,7 +47,9 @@
 
 两个场景共用页面生成、进度、调整、撤销和备份。租房用实看和月均费用做取舍，旅行用分区、时间冲突和替代路线安排顺序。新城市要另查开放日、入场条件和交通。旅行示例没有实时导航或票务查询。每个任务使用独立 case 键。
 
-## 助手怎样接手一次找房
+<details>
+<summary>给 AI 助手的找房操作流程</summary>
+
 
 1. 先看当前任务配置和短名单。执行 `python3 findnear.py report` 只重新计算，不联网。确认城市、通勤终点与方式、预算、可入住区间和不能妥协的条件。别用设备定位补全空缺。
 2. 收集时用 `python3 findnear.py check`。先复查最多 10 条标为优先且仍在跟进的支持站点房源，再读配置中的公开列表，默认追加检查最多 8 条详情。查看终端错误和 `private/<任务名>.changes.json`，区分新发现、原文变动和读取失败。列表一次只有有限卡片，同一页面反复出现不等于新发。
@@ -28,18 +57,20 @@
 4. 通过 `show` 复核位置、价格、楼层、卫浴、床、入住日、费用、租期与身份。只给可能合适的公开小区标点查路。同一小区别反复查。已有实测时记录依据。时间短且适合核对的少量房源用 `update` 放入优先组，逐条改问句。只有获得明确授权后才能另行联系。
 5. 回报新发现和变化，说明为什么值得问、第一句问什么和什么答案会淘汰。没有新增时不重发旧清单。收到实际答复后更新状态，换房、换价或换收费条件都重新核验。
 
-## 启动与复现
+</details>
 
-运行环境为 Python 3.9、Node.js 24、npm 和 curl。Python 只用标准库，坐标换算用锁定版本的 coordtransform。已有任务无需重新初始化。新副本可以运行以下命令。
+## 创建自己的找房任务
+
+先复制配置，修改目标地点、入住窗口和预算。首次生成的清单为空，之后可在网页直接补录，或用下文命令将房源写入台账。
 
 ```sh
-npm ci --ignore-scripts
 umask 077
 mkdir -p private
 cp -n example.json private/demo.json
 python3 findnear.py --case demo report
-python3 -m unittest -v
 ```
+
+若需要坐标转换或路线估算，请先准备 Node.js、npm 和 curl，再执行 `npm ci --ignore-scripts` 安装锁定的 coordtransform。已在 Python 3.9、Node.js 24 上验证。
 
 任务由 `--case 名称` 选择，缺省从本机 `private/active` 读取，若文件不存在则用 search。配置中的地标与列表都是示例，使用前按任务修改。坐标为 GCJ-02 的 [纬度, 经度]，日期 earliest、latest 表示可入住区间两端，格式 YYYY-MM-DD。切换城市时替换列表及地名词表。
 
@@ -47,7 +78,7 @@ python3 -m unittest -v
 
 ## 操作示例
 
-以下编号均为示例。每次写入后都会重建完整清单和短名单。
+以下编号均为示例。scan、check、refresh、add、inspect 会尝试读取网站，route 会向路由服务发送坐标。只对公开地标使用路线查询，避免传入私人住址。使用前请确认来源允许访问。
 
 ```sh
 python3 findnear.py --case demo scan --limit 5
@@ -61,8 +92,11 @@ python3 findnear.py --case demo check --limit 5
 
 - `scan --limit 0` 只检查已配置列表。筛选使用标价及标题中出现的地名，可能漏掉只在正文写位置的房源。可用 `add 原帖URL ...` 补录 Wellcee、e乡e家的公开详情。禁用重定向，遇到 403 或 429 后本轮跳过该站，部分来源失败时检查输出及 scans 表。
 - 其他来源用 `import-json private/input.json` 导入数组。示例为 `[{"url":"https://example.org/listing/123","city":"上海","name":"示例小区","price":4000,"floor":"8","kind":"合租","description":"自述转租，独卫，双人床"}]`。可选 point、start、end、closed、area、term。去除身份和联系方式后再导入。手工来源需手工复核，不会自动刷站。
-- `update 编号 JSON` 支持 tier 取优先、备选或 null。status 可用待核、已询、已确认、已约、已租、跳过。已确认要求实答摘要 note，已约还需带时区的未来时间 appointment。role 记身份依据，fee 记一次性费用，extra 是已知固定月费，duplicate 指向确认重复的另一编号。minutes 和 route 一起写可记录实测通勤。原帖发生实质变化会标 recheck，人工核实后再设为 false。
+- `update 编号 JSON` 支持 tier 取优先、备选或 null。status 可用待核、已询、已确认、已约、已租、跳过。已确认要求实答摘要 note，已约还需带时区的未来时间 appointment。role 记身份依据，fee 以数值记录一次性中介费（确认免费填 0，文字说明不计入试算），extra 是已知固定月费，duplicate 指向确认重复的另一编号。minutes 和 route 一起写可记录实测通勤。原帖发生实质变化会标 recheck，人工核实后再设为 false。
 - 输出位于 `private/`。同名前缀的 .md 是全量记录，.short.md 只列人工优先且有路线的候选，.db 是 SQLite 历史，.cards.json 为最近一次有效列表，.changes.json 是最近一次 check 的变化，.paths.json 是路线缓存。不要推送这些文件。历史表记录过往描述与跟进，普通文件权限保护，不提供加密。
+
+<details>
+<summary>高级用法与判断依据</summary>
 
 ## 按任务屏蔽来源
 
@@ -146,3 +180,5 @@ python3 findnear.py --case demo check --limit 5
 - 分组后依次比较通勤时间、直线距离、独卫等信息及接近目标价的程度。若骑行区间跨过上限，保留风险标记。已询 24 小时未记答复转入旧线索。已确认 24 小时后需再核。页面超过 48 小时未复查、账号活跃日超过 14 天、所示起租日已过 30 天或记录 7 天没有变化时，未获确认的线索降级。这些是本项目的分流策略，不能代替核实。
 - `route` 仅在显式执行时向 [OSRM 演示服务](https://routing.openstreetmap.de/about.html) 发送去除名称后的起终点经纬度，单次 1 至 6 个起点。仅用于少量公开地点，不用于批量或定时测距。地图数据 © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright) · [纠正地图](https://www.openstreetmap.org/fixthemap)。相同坐标和方式读取缓存。Wellcee 标点按上海样本推断为 BD-09，其他标点精度未知，可用 landmarks 覆盖。按路段秒数加首尾偏移距离除以每分钟 75 米，四舍五入再加 buffer 区间。没有实时交通和门禁数据。
 - `ledger.py` 管链接、事件和跟进，`sources.py` 与 `collect.py` 管发现和重读，`geo.py` 管路线，`housing.py` 管租房判断，`findnear.py` 输出报告，`board.py` 和 `board/` 提供互动清单。二手电动车仍需单独核查车况、电池、凭证和验车规则。
+
+</details>

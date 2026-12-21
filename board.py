@@ -70,9 +70,10 @@ def rental_data(base, posts, cfg, stamp):
         at = rev.get("visit_day") or ""
         if rev.get("appointment"):
             at = datetime.fromisoformat(rev["appointment"]).astimezone(ledger.CN).isoformat()[:16]
-        item = dict(id=key,name=p["name"],price=p["price"],extra=rev.get("extra"),feeInfo=row["fee"],
+        item = dict(id=key,name=p["name"],price=p["price"],extra=rev.get("extra"),fee=row["fee_amount"],
+                    feeInfo=row["fee"] if row["fee_amount"] is None else None,
                     title=p.get("title"),kind=p.get("kind"),floor=p.get("floor"),area=p.get("area"),
-                    travel=row["travel"],minutes=(p.get("commute") or {}).get("high"),route=row["route"],
+                    travel=row["travel"],minutes=row["minutes_high"],route=row["route"],
                     status=state,at=at,lane=row["lane"],links=[source(p)]+related.get(p["id"],[]),
                     tags=tags,visual=visual,photos=photos,role=row["role"],feedback=rev.get("feedback"),
                     info=rev.get("note") or p.get("description"),problem=row["reason"],warnings=row["warn"],
@@ -115,13 +116,19 @@ def build(base, posts, cfg, stamp):
     return publish(rental_data(base,posts,cfg,stamp),base.parent/"output"/(base.name+".html"))
 
 
-if __name__ == "__main__":
-    os.umask(0o077)
-    file = Path(sys.argv[1])
-    trip = json.loads(file.read_text())
+def trip_data(file):
+    trip = json.loads(file.read_text(encoding="utf-8"))
     if (trip.get("kind") != "trip" or not trip["items"]
         or any(not str(item["id"]).isascii() or not str(item["id"]).isdigit()
                or not isinstance(item["duration"],int) or item["day"] not in (1,2,3) for item in trip["items"])
         or len(set(str(item["id"]) for item in trip["items"])) != len(trip["items"])):
         raise ValueError("请使用旅行清单数据")
-    print(publish(trip,ROOT/"private"/"output"/(file.stem+".html")))
+    return trip
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    if len(sys.argv) != 2:
+        sys.exit("用法：python3 board.py examples/beijing.json")
+    file = Path(sys.argv[1])
+    print(publish(trip_data(file),ROOT/"private"/"output"/(file.stem+".html")))
